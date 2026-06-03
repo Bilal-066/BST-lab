@@ -1,0 +1,377 @@
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* left;
+    Node* right;
+
+    Node(int val) {
+        data = val;
+        left = right = NULL;
+    }
+};
+
+Node* insert(Node* root, int val) {
+    if (root == NULL)
+        return new Node(val);
+
+    if (val < root->data)
+        root->left = insert(root->left, val);
+    else if (val > root->data)
+        root->right = insert(root->right, val);
+
+    return root;
+}
+
+void inorder(Node* root) {
+    if (root == NULL) return;
+    inorder(root->left);
+    cout << root->data << " ";
+    inorder(root->right);
+}
+
+void preorder(Node* root) {
+    if (root == NULL) return;
+    cout << root->data << " ";
+    preorder(root->left);
+    preorder(root->right);
+}
+
+void postorder(Node* root) {
+    if (root == NULL) return;
+    postorder(root->left);
+    postorder(root->right);
+    cout << root->data << " ";
+}
+
+bool search(Node* root, int key) {
+    if (root == NULL)
+        return false;
+
+    if (root->data == key)
+        return true;
+
+    if (key < root->data)
+        return search(root->left, key);
+
+    return search(root->right, key);
+}
+
+int main() {
+    Node* root = NULL;
+    int n, x;
+
+    cout << "Enter number of elements: ";
+    cin >> n;
+
+    cout << "Enter elements: ";
+    for (int i = 0; i < n; i++) {
+        cin >> x;
+        root = insert(root, x);
+    }
+
+    cout << "Inorder: ";
+    inorder(root);
+
+    cout << "\nPreorder: ";
+    preorder(root);
+
+    cout << "\nPostorder: ";
+    postorder(root);
+
+    int key;
+    cout << "\nEnter key to search: ";
+    cin >> key;
+
+    if (search(root, key))
+        cout << "Key found in BST";
+    else
+        cout << "Key not found in BST";
+
+    return 0;
+}
+
+//task 2
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* left;
+    Node* right;
+
+    Node(int val) {
+        data = val;
+        left = right = NULL;
+    }
+};
+
+Node* insert(Node* root, int val) {
+    if (root == NULL)
+        return new Node(val);
+
+    if (val < root->data)
+        root->left = insert(root->left, val);
+    else if (val > root->data)
+        root->right = insert(root->right, val);
+
+    return root;
+}
+
+Node* minValue(Node* node) {
+    while (node->left != NULL)
+        node = node->left;
+    return node;
+}
+
+Node* deleteNode(Node* root, int key) {
+    if (root == NULL)
+        return root;
+
+    if (key < root->data)
+        root->left = deleteNode(root->left, key);
+    else if (key > root->data)
+        root->right = deleteNode(root->right, key);
+    else {
+        if (root->left == NULL && root->right == NULL) {
+            delete root;
+            return NULL;
+        }
+
+        if (root->left == NULL) {
+            Node* temp = root->right;
+            delete root;
+            return temp;
+        }
+
+        if (root->right == NULL) {
+            Node* temp = root->left;
+            delete root;
+            return temp;
+        }
+
+        Node* temp = minValue(root->right);
+        root->data = temp->data;
+        root->right = deleteNode(root->right, temp->data);
+    }
+
+    return root;
+}
+
+void inorder(Node* root) {
+    if (root == NULL) return;
+    inorder(root->left);
+    cout << root->data << " ";
+    inorder(root->right);
+}
+
+int main() {
+    Node* root = NULL;
+    int n, x;
+
+    cout << "Enter number of elements: ";
+    cin >> n;
+
+    cout << "Enter elements: ";
+    for (int i = 0; i < n; i++) {
+        cin >> x;
+        root = insert(root, x);
+    }
+
+    int key;
+    cout << "Enter key to delete: ";
+    cin >> key;
+
+    root = deleteNode(root, key);
+
+    cout << "BST after deletion: ";
+    inorder(root);
+
+    return 0;
+}
+
+// task 3
+
+#include <iostream>
+using namespace std;
+
+struct Node {
+    int data;
+    Node* left;
+    Node* right;
+
+    Node(int val) {
+        data = val;
+        left = right = NULL;
+    }
+};
+
+Node* insert(Node* root, int val) {
+    if (root == NULL)
+        return new Node(val);
+
+    if (val < root->data)
+        root->left = insert(root->left, val);
+    else if (val > root->data)
+        root->right = insert(root->right, val);
+
+    return root;
+}
+
+void inorder(Node* root) {
+    if (root == NULL) return;
+    inorder(root->left);
+    cout << root->data << " ";
+    inorder(root->right);
+}
+
+bool isIdentical(Node* root1, Node* root2) {
+    if (root1 == NULL && root2 == NULL)
+        return true;
+
+    if (root1 == NULL || root2 == NULL)
+        return false;
+
+    return (root1->data == root2->data) &&
+           isIdentical(root1->left, root2->left) &&
+           isIdentical(root1->right, root2->right);
+}
+
+int main() {
+    Node* root1 = NULL;
+    Node* root2 = NULL;
+
+    int n1, n2, x;
+
+    cout << "Enter elements for BST1: ";
+    cin >> n1;
+
+    for (int i = 0; i < n1; i++) {
+        cin >> x;
+        root1 = insert(root1, x);
+    }
+
+    cout << "Enter elements for BST2: ";
+    cin >> n2;
+
+    for (int i = 0; i < n2; i++) {
+        cin >> x;
+        root2 = insert(root2, x);
+    }
+
+    cout << "BST1 Inorder: ";
+    inorder(root1);
+
+    cout << "\nBST2 Inorder: ";
+    inorder(root2);
+
+    if (isIdentical(root1, root2))
+        cout << "\nBSTs are identical";
+    else
+        cout << "\nBSTs are not identical";
+
+    return 0;
+}
+
+// task 4
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+struct BSTNode {
+    int isbn;
+    string title;
+    BSTNode* left;
+    BSTNode* right;
+
+    BSTNode(int i, string t) {
+        isbn = i;
+        title = t;
+        left = right = NULL;
+    }
+};
+
+struct ListNode {
+    int isbn;
+    string title;
+    ListNode* next;
+
+    ListNode(int i, string t) {
+        isbn = i;
+        title = t;
+        next = NULL;
+    }
+};
+
+BSTNode* insert(BSTNode* root, int isbn, string title) {
+    if (root == NULL)
+        return new BSTNode(isbn, title);
+
+    if (isbn < root->isbn)
+        root->left = insert(root->left, isbn, title);
+    else if (isbn > root->isbn)
+        root->right = insert(root->right, isbn, title);
+
+    return root;
+}
+
+void convert(BSTNode* root, ListNode*& head, ListNode*& tail) {
+    if (root == NULL)
+        return;
+
+    convert(root->left, head, tail);
+
+    ListNode* newNode = new ListNode(root->isbn, root->title);
+
+    if (head == NULL) {
+        head = tail = newNode;
+    } else {
+        tail->next = newNode;
+        tail = newNode;
+    }
+
+    convert(root->right, head, tail);
+}
+
+void printList(ListNode* head) {
+    while (head != NULL) {
+        cout << head->isbn << " - " << head->title << endl;
+        head = head->next;
+    }
+}
+
+int main() {
+    BSTNode* root = NULL;
+
+    int n;
+    cout << "Enter number of books: ";
+    cin >> n;
+    cin.ignore();
+
+    for (int i = 0; i < n; i++) {
+        int isbn;
+        string title;
+
+        cout << "Enter ISBN: ";
+        cin >> isbn;
+        cin.ignore();
+
+        cout << "Enter Title: ";
+        getline(cin, title);
+
+        root = insert(root, isbn, title);
+    }
+
+    ListNode* head = NULL;
+    ListNode* tail = NULL;
+
+    convert(root, head, tail);
+
+    cout << "\nSorted Library Catalog:\n";
+    printList(head);
+
+    return 0;
+}
